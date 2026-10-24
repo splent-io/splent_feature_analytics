@@ -1,27 +1,12 @@
+"""Template hooks for splent_feature_analytics.
+
+The analytics tag goes at the end of every page of both shells
+(``layout.scripts``), or nothing on the pages that are not counted; see
+tracking.py.
 """
-Template hooks for splent_feature_analytics.
 
-Register hooks here to inject HTML into the product's layout slots.
-Only register layout.scripts if this feature has compiled frontend assets.
+from splent_framework.hooks.template_hooks import register_template_hook
 
-Examples:
+from splent_io.splent_feature_analytics.tracking import tag
 
-    from splent_framework.hooks.template_hooks import register_template_hook
-    from flask import render_template, url_for
-
-    # Inject a sidebar fragment
-    def my_sidebar():
-        return render_template("hooks/sidebar_items.html")
-
-    register_template_hook("layout.authenticated_sidebar", my_sidebar)
-
-    # Inject the compiled JS bundle (only if assets/dist/ exists)
-    def analytics_scripts():
-        return (
-            '<script src="'
-            + url_for("analytics.assets", subfolder="dist", filename="splent_feature_analytics.bundle.js")
-            + '"></script>'
-        )
-
-    register_template_hook("layout.scripts", analytics_scripts)
-"""
+register_template_hook("layout.scripts", tag, order=900)

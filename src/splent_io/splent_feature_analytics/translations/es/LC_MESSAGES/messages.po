@@ -1,0 +1,44 @@
+# Spanish translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-10-24 23:08+0000\n"
+"PO-Revision-Date: 2026-10-24 23:08+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: src/splent_io/splent_feature_analytics/tracking.py:220
+msgid ""
+"Counts the visits to each page, without cookies and without identifying "
+"you, so the site knows what is read."
+msgstr ""
+"Cuenta las visitas a cada página, sin cookies y sin identificarte, para "
+"que el sitio sepa qué se lee."
+
+#: src/splent_io/splent_feature_analytics/tracking.py:224
+msgid "The page visited, without its query string"
+msgstr "La página visitada, sin sus parámetros"
+
+#: src/splent_io/splent_feature_analytics/tracking.py:225
+msgid "The site you came from"
+msgstr "El sitio desde el que llegaste"
+
+#: src/splent_io/splent_feature_analytics/tracking.py:226
+msgid "Your browser, operating system, screen size and country"
+msgstr "Tu navegador, sistema operativo, tamaño de pantalla y país"
+
+#: src/splent_io/splent_feature_analytics/tracking.py:228
+msgid "Legitimate interest in knowing how the site is used"
+msgstr "Interés legítimo en saber cómo se usa el sitio"
+

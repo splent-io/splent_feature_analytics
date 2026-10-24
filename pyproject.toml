@@ -13,7 +13,10 @@ license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
-
+    # csp_nonce() and the layout.scripts slot of the shells are in the
+    # framework since 1.20.0; [tool.splent.config_schema] is resolved from
+    # 1.22.0 on.
+    "splent_framework>=1.22.0",
 ]
 
 [tool.setuptools]
@@ -46,55 +49,71 @@ exclude = ["*.tests", "*.tests.*"]
 [tool.splent]
 cli_version = "1.42.0"
 
-# ── Feature Contract ──────────────────────────────────────────────────────────
-# Declares what this feature provides to and requires from the product.
-# Used by `splent feature:check` and `splent product:derive` for validation.
+# ── Feature Contract (auto-generated) ────────────────────────────────────────
+# Run `splent feature:contract --write` to refresh it from the source.
+# A refresh keeps description, category, tags, env,
+# requires.features_manual (dependencies invisible to static analysis),
+# requires.features_optional (what the scan infers is added to it)
+# and provides.routes_manual (routes built from configuration at
+# registration time, which have no literal path to find in source).
 [tool.splent.contract]
-description = "analytics feature"
+description = "Cookieless analytics (Plausible or Matomo): no consent banner, the script with the request's CSP nonce, never on a page that holds a token nor on the sensitive routes"
+archetype = "config"
+category = "site"
+tags = ["analytics", "plausible", "matomo", "privacy", "cookieless"]
 
 [tool.splent.contract.provides]
-# Routes exposed by this feature
-routes = ["/analytics"]
-# Blueprint names registered into Flask
+routes     = []
 blueprints = ["analytics_bp"]
-# SQLAlchemy models introduced by this feature
-models = []
-# CLI commands added by this feature
-commands = []
+models     = []
+commands   = []
+hooks      = ["layout.scripts"]
+services   = []
+signals    = []
+translations = ["es"]
+docker     = []
 
 [tool.splent.contract.requires]
-# Other SPLENT features this feature depends on (e.g. ["auth", "mail"])
 features = []
-# Environment variables this feature expects to be set. The app.config
-# keys it reads and sets nowhere go to config_keys, which feature:contract
-# writes when there is one
-env_vars = []
+features_optional = ["legal"]
+env_vars = ["ANALYTICS_PROVIDER", "ANALYTICS_SCRIPT_URL", "ANALYTICS_SIGNED_IN", "ANALYTICS_SITE_ID"]
+signals  = []
 
-# ── Extension points ──────────────────────────────────────────────────────────
-# Declares what other features can override or extend via refinement.
-# See: splent feature:xray
 [tool.splent.contract.extensible]
-services = []
+services  = []
 templates = []
-models = []
-hooks = []
-routes = false
+models    = []
+hooks     = ["layout.scripts"]
+routes    = true
 
 # ── Configuration ─────────────────────────────────────────────────────────────
-# What this feature reads from the environment, and what it falls back to.
-# One line per variable, the value being the default.
-#
-# This is where a default belongs, whether or not the feature ships a
-# container: docker/.env.example only exists for features that bring a
-# service, and a setting is not infrastructure. A product overrides any of
-# these in its own [tool.splent.config]; it never copies the ones it agrees
-# with. `splent product:env --merge` and `splent product:build` both read
-# this, so dev and deploy see the same values.
-#
-# Types map to what an env file can hold: true becomes "true", a list
-# becomes a comma separated string. A table, a list of tables and a list
-# item with a comma cannot, and stop the merge: write one key per value.
-# Keys ending in _HOST_PORT get the product's port offset, so two products
-# can run at once.
+# Which provider counts the visits, and where. Nothing is loaded until the
+# deployment gives the script's address and the site's id, so development
+# and the tests count nothing.
 [tool.splent.config]
-# ANALYTICS_EXAMPLE = "value"
+# plausible or matomo. Both count without cookies, so no consent banner is
+# needed (decision D11).
+ANALYTICS_PROVIDER = "plausible"
+# The provider's script: https://plausible.io/js/script.js, or the address of
+# matomo.js on the Matomo server (the tracker is matomo.php next to it).
+# Empty loads nothing.
+ANALYTICS_SCRIPT_URL = ""
+# The site as the provider knows it: the domain registered in Plausible
+# (uvlhub.io), or the numeric id of the site in Matomo.
+ANALYTICS_SITE_ID = ""
+# The paths, and everything under them, that are never counted: the
+# accounts, the tokens, the administration and the API.
+ANALYTICS_EXCLUDED_PATHS = ["/admin", "/account", "/login", "/logout", "/signup", "/reset", "/confirmemail", "/confirm_email_change", "/confirm_user", "/developer", "/api", "/orcid", "/github", "/legal/accept"]
+# Whether the pages a signed-in account sees are counted too. Their
+# addresses are about the account, so they are not by default.
+ANALYTICS_SIGNED_IN = false
+
+# ── Parameters ────────────────────────────────────────────────────────────
+# The type and limits of each key above, which product:validate checks a
+# product's value against and the framework resolves at boot.
+[tool.splent.config_schema]
+ANALYTICS_PROVIDER = { type = "enum", choices = ["plausible", "matomo"], help = "Who counts the visits." }
+ANALYTICS_SCRIPT_URL = { type = "url", bind = "deploy", help = "The provider's script. Empty loads nothing." }
+ANALYTICS_SITE_ID = { type = "str", pattern = "[A-Za-z0-9.:_-]{1,253}", bind = "deploy", help = "The site's domain in Plausible, or its id in Matomo." }
+ANALYTICS_EXCLUDED_PATHS = { type = "list", pattern = "/.*", help = "The paths, and everything under them, never counted." }
+ANALYTICS_SIGNED_IN = { type = "bool", help = "Whether the pages of a signed-in account are counted." }

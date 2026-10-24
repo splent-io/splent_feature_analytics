@@ -1,0 +1,41 @@
+# Translations template for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-10-24 23:08+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: src/splent_io/splent_feature_analytics/tracking.py:220
+msgid ""
+"Counts the visits to each page, without cookies and without identifying "
+"you, so the site knows what is read."
+msgstr ""
+
+#: src/splent_io/splent_feature_analytics/tracking.py:224
+msgid "The page visited, without its query string"
+msgstr ""
+
+#: src/splent_io/splent_feature_analytics/tracking.py:225
+msgid "The site you came from"
+msgstr ""
+
+#: src/splent_io/splent_feature_analytics/tracking.py:226
+msgid "Your browser, operating system, screen size and country"
+msgstr ""
+
+#: src/splent_io/splent_feature_analytics/tracking.py:228
+msgid "Legitimate interest in knowing how the site is used"
+msgstr ""
+
