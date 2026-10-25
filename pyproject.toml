@@ -7,15 +7,10 @@ name = "splent_feature_analytics"
 version = "0.1.0"
 readme = "README.md"
 requires-python = ">=3.13"
-# The license of the SPLENT catalog. COPYING.LESSER and COPYING hold its
-# text; replace them and this line to publish under another license.
 license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
-    # csp_nonce() and the layout.scripts slot of the shells are in the
-    # framework since 1.20.0; [tool.splent.config_schema] is resolved from
-    # 1.22.0 on.
     "splent_framework>=1.22.0",
 ]
 
@@ -27,11 +22,6 @@ include-package-data = true
 where = ["src"]
 exclude = ["*.tests", "*.tests.*"]
 
-# The files the package carries besides its modules. MANIFEST.in, which
-# feature:sync-template rewrites, ships the assets, templates, translations
-# and migrations. This table is the feature's own: a file type only this
-# feature ships (a runtime, the wheels it installs) goes here and survives
-# the sync. The licenses of what is vendored are in both.
 [tool.setuptools.package-data]
 "splent_io.splent_feature_analytics" = [
     "assets/vendor/**/LICENSE*",
@@ -49,13 +39,6 @@ exclude = ["*.tests", "*.tests.*"]
 [tool.splent]
 cli_version = "1.42.0"
 
-# ── Feature Contract (auto-generated) ────────────────────────────────────────
-# Run `splent feature:contract --write` to refresh it from the source.
-# A refresh keeps description, category, tags, env,
-# requires.features_manual (dependencies invisible to static analysis),
-# requires.features_optional (what the scan infers is added to it)
-# and provides.routes_manual (routes built from configuration at
-# registration time, which have no literal path to find in source).
 [tool.splent.contract]
 description = "Cookieless analytics (Plausible or Matomo): no consent banner, the script with the request's CSP nonce, never on a page that holds a token nor on the sensitive routes"
 archetype = "config"
@@ -86,10 +69,6 @@ models    = []
 hooks     = ["layout.scripts"]
 routes    = true
 
-# ── Configuration ─────────────────────────────────────────────────────────────
-# Which provider counts the visits, and where. Nothing is loaded until the
-# deployment gives the script's address and the site's id, so development
-# and the tests count nothing.
 [tool.splent.config]
 # plausible or matomo. Both count without cookies, so no consent banner is
 # needed (decision D11).
@@ -108,9 +87,6 @@ ANALYTICS_EXCLUDED_PATHS = ["/admin", "/account", "/login", "/logout", "/signup"
 # addresses are about the account, so they are not by default.
 ANALYTICS_SIGNED_IN = false
 
-# ── Parameters ────────────────────────────────────────────────────────────
-# The type and limits of each key above, which product:validate checks a
-# product's value against and the framework resolves at boot.
 [tool.splent.config_schema]
 ANALYTICS_PROVIDER = { type = "enum", choices = ["plausible", "matomo"], help = "Who counts the visits." }
 ANALYTICS_SCRIPT_URL = { type = "url", bind = "deploy", help = "The provider's script. Empty loads nothing." }
