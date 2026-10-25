@@ -55,13 +55,24 @@ a third party, with its host; no cookie is declared, since none is set.
 
 ## Settings
 
-| Variable | Default | |
-|---|---|---|
-| `ANALYTICS_PROVIDER` | `plausible` | `plausible` or `matomo` |
-| `ANALYTICS_SCRIPT_URL` | | Plausible's `script.js`, or the address of `matomo.js` on the Matomo server. Empty loads nothing |
-| `ANALYTICS_SITE_ID` | | The domain registered in Plausible, or the site's number in Matomo |
-| `ANALYTICS_EXCLUDED_PATHS` | the sensitive routes | Paths never counted, with everything under them |
-| `ANALYTICS_SIGNED_IN` | `false` | Whether the pages of a signed-in account are counted |
+Each is a typed parameter in `[tool.splent.config_schema]`, so
+`product:validate` checks a product's value against it. The two of `deploy`
+bind are left to each deployment's `.env`; the rest are decided when the
+product is derived.
+
+| Variable | Type | Bind | Default | |
+|---|---|---|---|---|
+| `ANALYTICS_PROVIDER` | enum | derivation | `plausible` | `plausible` or `matomo` |
+| `ANALYTICS_SCRIPT_URL` | url | deploy | | Plausible's `script.js`, or the address of `matomo.js` on the Matomo server. Empty loads nothing |
+| `ANALYTICS_SITE_ID` | str | deploy | | The domain registered in Plausible, or the site's number in Matomo. Matches `[A-Za-z0-9.:_-]{1,253}` |
+| `ANALYTICS_EXCLUDED_PATHS` | list | derivation | the sensitive routes | Paths never counted, with everything under them. Each matches `/.*` |
+| `ANALYTICS_SIGNED_IN` | bool | derivation | `false` | Whether the pages of a signed-in account are counted |
+
+The default `ANALYTICS_EXCLUDED_PATHS` is `/admin`, `/account`, `/login`,
+`/logout`, `/signup`, `/reset`, `/confirmemail`, `/confirm_email_change`,
+`/confirm_user`, `/developer`, `/api`, `/orcid`, `/github` and
+`/legal/accept`. A product that sets it replaces the list, so it keeps these
+and adds its own.
 
 At start the feature refuses a Matomo site that is not a number, and in
 production a script over plain http, or a script without a site (or the
@@ -69,9 +80,8 @@ reverse); elsewhere the last is a warning and nothing is loaded.
 
 ## Enable it in a product
 
-1. Add `analytics` to the line's model as an optional platform feature
-   (`splent_feature_observability/docs/openhubs_spl.uvl.patch` is the
-   change for openhubs_spl), and pin it.
+1. Select `analytics`, an optional feature of `plataforma` in
+   openhubs_spl, and pin it. It requires no other feature.
 2. Choose the provider in the product's `[tool.splent.config]` if it is not
    Plausible, and add any path of the product's own that must not be
    counted to `ANALYTICS_EXCLUDED_PATHS`.
