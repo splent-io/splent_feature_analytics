@@ -1,6 +1,8 @@
 """check_settings and the excluded paths, with no app of the product."""
 
 import logging
+import tomllib
+from pathlib import Path
 
 import pytest
 from flask import Flask
@@ -13,14 +15,32 @@ from splent_io.splent_feature_analytics.tracking import (
     script_host,
 )
 
+schema = pytest.importorskip("splent_framework.params.schema")
+runtime = pytest.importorskip("splent_framework.params.runtime")
+
+PYPROJECT = Path(__file__).resolve().parents[5] / "pyproject.toml"
+
 
 @pytest.fixture
-def app(monkeypatch):
-    for key in ("ANALYTICS_PROVIDER", "ANALYTICS_SCRIPT_URL", "ANALYTICS_SITE_ID"):
+def declared():
+    if not PYPROJECT.is_file():
+        pytest.skip("an installed package ships no pyproject.toml")
+    with open(PYPROJECT, "rb") as handle:
+        return schema.read_pyproject("splent_feature_analytics", tomllib.load(handle))
+
+
+@pytest.fixture
+def app(declared, monkeypatch):
+    """An app with the ANALYTICS_* defaults, resolved as the boot does."""
+    for key in declared.params:
         monkeypatch.delenv(key, raising=False)
     app = Flask(__name__)
     app.config.update(TESTING=True)
+    registry = runtime.ParamRegistry()
+    registry.add(declared)
+    app.extensions[runtime.PARAMS_KEY] = registry
     config.inject_config(app)
+    runtime.resolve_feature(app, "splent_io.splent_feature_analytics")
     return app
 
 
@@ -43,8 +63,8 @@ def _production(app):
         ("/legal/privacy", False),
     ],
 )
-def test_a_path_is_excluded_with_everything_under_it(path, out):
-    assert excluded(path, config.EXCLUDED_PATHS) is out
+def test_a_path_is_excluded_with_everything_under_it(declared, path, out):
+    assert excluded(path, declared.params["ANALYTICS_EXCLUDED_PATHS"].default) is out
 
 
 def test_a_prefix_written_with_a_slash_or_without_is_the_same():

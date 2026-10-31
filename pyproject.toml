@@ -11,7 +11,7 @@ license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
-    "splent_framework>=1.22.0",
+    "splent_framework>=1.30.0",
 ]
 
 [tool.setuptools]
@@ -59,7 +59,7 @@ docker     = []
 [tool.splent.contract.requires]
 features = []
 features_optional = ["legal"]
-env_vars = ["ANALYTICS_PROVIDER", "ANALYTICS_SCRIPT_URL", "ANALYTICS_SIGNED_IN", "ANALYTICS_SITE_ID"]
+env_vars = ["ANALYTICS_EXCLUDED_PATHS", "ANALYTICS_PROVIDER", "ANALYTICS_SCRIPT_URL", "ANALYTICS_SIGNED_IN", "ANALYTICS_SITE_ID"]
 signals  = []
 
 [tool.splent.contract.extensible]
