@@ -28,12 +28,12 @@ Nothing is loaded while ANALYTICS_SCRIPT_URL or ANALYTICS_SITE_ID is
 empty, which is the default, so development and the tests count nothing.
 """
 
-import importlib
 import logging
 from urllib.parse import urlsplit
 
 from flask import current_app, g, has_request_context, request, url_for
 from markupsafe import Markup, escape
+from splent_framework.optional import optional_module
 
 logger = logging.getLogger(__name__)
 
@@ -60,6 +60,20 @@ def script_host(app=None) -> str:
     it is the site's own (a path, a proxy in front of the provider)."""
     url = str((app or current_app).config.get("ANALYTICS_SCRIPT_URL") or "")
     return urlsplit(url).hostname or ""
+
+
+def csp_sources(app) -> dict:
+    """What the provider's script loads and sends to, for the page's composed
+    Content-Security-Policy (csp.ask in init_feature): its own origin, for
+    the scripts it adds, the counts it sends and Matomo's image beacon.
+    Nothing when the script is the site's own or nothing is counted."""
+    if not configured(app):
+        return {}
+    parts = urlsplit(str(app.config.get("ANALYTICS_SCRIPT_URL") or ""))
+    if not parts.hostname:
+        return {}
+    origin = f"{parts.scheme or 'https'}://{parts.netloc}"
+    return {"script-src": [origin], "connect-src": [origin], "img-src": [origin]}
 
 
 def check_settings(app) -> None:
@@ -203,12 +217,9 @@ def declare_to_legal(app) -> None:
     """
     if not configured(app):
         return
-    try:
-        registry = importlib.import_module("splent_io.splent_feature_legal.registry")
-    except ModuleNotFoundError as e:
-        if e.name and "splent_io.splent_feature_legal.registry".startswith(e.name):
-            return
-        raise
+    registry = optional_module("splent_io.splent_feature_legal.registry")
+    if registry is None:
+        return
     from flask_babel import lazy_gettext as _l
 
     provider = app.config.get("ANALYTICS_PROVIDER") or "plausible"

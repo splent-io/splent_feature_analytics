@@ -11,6 +11,7 @@ from splent_io.splent_feature_analytics import config
 from splent_io.splent_feature_analytics.tracking import (
     AnalyticsSettingsError,
     check_settings,
+    csp_sources,
     excluded,
     script_host,
 )
@@ -163,3 +164,21 @@ def test_without_legal_nothing_is_declared(app):
         ANALYTICS_SITE_ID="hub.org",
     )
     declare_to_legal(app)
+
+
+def test_the_page_policy_is_asked_for_the_providers_origin(app):
+    """An enforced Content-Security-Policy runs the script by its nonce, and
+    lets what it adds and what it sends reach only the hosts it names."""
+    assert csp_sources(app) == {}
+    app.config.update(
+        ANALYTICS_SCRIPT_URL="https://stats.example.org/js/script.js",
+        ANALYTICS_SITE_ID="example.org",
+    )
+    origin = ["https://stats.example.org"]
+    assert csp_sources(app) == {
+        "script-src": origin,
+        "connect-src": origin,
+        "img-src": origin,
+    }
+    app.config["ANALYTICS_SCRIPT_URL"] = "/stats/script.js"
+    assert csp_sources(app) == {}
